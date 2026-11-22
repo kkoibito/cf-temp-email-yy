@@ -17,6 +17,7 @@ jobs:
         uses: actions/checkout@v6
         with:
           fetch-depth: 0
+          token: ${{ secrets.UPSTREAM_SYNC_TOKEN || secrets.GITHUB_TOKEN }}
 
       - name: Sync upstream changes
         run: |
@@ -26,12 +27,20 @@ jobs:
           git fetch upstream main
           if git merge --no-edit upstream/main; then
             echo "Merged upstream changes"
-            git push origin main
-            echo "Pushed to origin"
           else
-            echo "Merge conflict detected, aborting merge"
-            git merge --abort || true
-            exit 1
+            CONFLICTS=$(git diff --name-only --diff-filter=U)
+            if [ "$CONFLICTS" = ".github/workflows/sync.yaml" ]; then
+              echo "Auto-resolving conflict in .github/workflows/sync.yaml (keeping ours)"
+              git checkout --ours .github/workflows/sync.yaml
+              git add .github/workflows/sync.yaml
+              git commit --no-edit
+            else
+              echo "Merge conflict detected in: $CONFLICTS"
+              git merge --abort || true
+              exit 1
+            fi
           fi
+          git push origin main
+          echo "Pushed to origin"
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.UPSTREAM_SYNC_TOKEN || secrets.GITHUB_TOKEN }}
