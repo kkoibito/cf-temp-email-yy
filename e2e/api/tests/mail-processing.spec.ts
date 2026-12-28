@@ -207,8 +207,8 @@ test('requires an enabled feature, configured provider, and mailbox ownership', 
       const response = await request.post(url, {
         headers: { ...resultHeaders, ...auth(owner.jwt), 'content-type': 'application/json' }, data: Buffer.from(malformed),
       });
-      expect(response.status()).toBe(500);
-      expect((await response.json()).code).toBe('INTERNAL_SERVER_ERROR');
+      expect(response.status()).toBe(400);
+      expect((await response.json()).code).toBe('INVALID_JSON');
     }
   } finally {
     await deleteAddress(request, owner.jwt);
@@ -517,7 +517,7 @@ test('unreadable or invalid allowlist settings disable new AI actions without br
       const settings = await request.get(url, { headers: failingHeaders });
       expect(settings.status(), await settings.text()).toBe(200);
       expect(await settings.json()).toEqual({
-        address, send_balance: normal.send_balance, new_address_token: null, enableMailProcessing: false,
+        address, new_address_token: null, enableMailProcessing: false,
         enableMailProcessingReadFromServer: false, enableCustomMailProcessing: false,
       });
       const action = await request.post(endpoint(mail.id), {

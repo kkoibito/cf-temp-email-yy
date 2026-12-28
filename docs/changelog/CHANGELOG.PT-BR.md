@@ -19,6 +19,15 @@
 
 ### Novos recursos
 
+- feat: |UI| Atualiza as telas de entrada (Login, Barra de endereço, Resgate e Sobre) com cartões adaptados ao tema, espaçamento aprimorado e modais responsivos.
+- feat: |UI| Atualiza a barra superior, o rodapé e a estrutura da página com cabeçalho fixo, alternância rápida de tema e gaveta em tela cheia no celular com seletor de tema em três estados.
+- feat: |UI| Adiciona os modos de tema Automático, Claro e Escuro com 5 predefinições integradas claras e escuras nas configurações de Aparência.
+- feat: |E-mail| Permitir que cada canal de contingência do Resend seja limitado a domínios específicos do remetente.
+- feat: |E-mail| Permite restringir o saldo inicial às caixas vinculadas e acompanhar a análise. A exclusão da caixa preserva a solicitação e desativa os envios.
+- feat: |E-mail| Salve e reutilize modelos de e-mail personalizados neste navegador, separados por caixa de correio (#790).
+- feat: |Web Push| Receba notificações de novos e-mails mesmo com a página fechada.
+- feat: |Email| Adiciona análise opcional por IA para bloquear envios abusivos. Os e-mails de verificação do sistema contam para o limite global sem descontar saldo do endereço remetente.
+- feat: |Email| Adiciona uma opção de reserva via Resend ou SMTP e uma lista suspensa de seleção múltipla para os remetentes de verificação de reserva. Envia e-mails de verificação no idioma do usuário.
 - feat: |i18n| Adicionar suporte ao vietnamita (`vi`) na interface, nas mensagens do Worker, no Telegram e nos resumos e traduções de e-mails com IA.
 - feat: |Frontend| Adicionar o frontend miuix_frontend.
 - feat: |Administração| Defina a quantidade de letras aleatórias e um prefixo personalizado ao criar uma ou várias caixas de correio.
@@ -29,6 +38,29 @@
 
 ### Correções de erros
 
+- fix: |Frontend| Indicar pastas vazias e mostrar a aba completa de configurações da caixa de e-mail no celular. Remover as caixas excluídas da lista local.
+- fix: |Frontend| Exibir o nome da caixa de e-mail e o domínio na mesma linha quando houver espaço, centralizar o Turnstile e mover o botão de atualização para o canto superior direito.
+- fix: |Frontend| Voltar ao formulário de login quando não for mais possível criar uma caixa de e-mail e manter a seleção do teclado ao passar o cursor sobre opções desativadas.
+- fix: |Frontend| Manter a URL de destino ao tentar novamente após uma falha no carregamento sob demanda de uma página.
+- fix: |Frontend| Tentar carregar a folha de estilos principal novamente até três vezes sem recarregar a página.
+- fix: |Frontend| Exibir os nomes completos dos modos e temas predefinidos na página de aparência em telas estreitas.
+- fix: |Frontend| Alinhar o texto do aviso na página Sobre conforme a direção de leitura.
+- fix: |API| Retornar HTTP 400 quando o corpo da requisição contiver JSON inválido.
+- fix: |i18n| Exibir o chinês simplificado em primeiro lugar e o inglês em segundo nos menus de idiomas sem alterar a detecção do idioma do navegador.
+- fix: |Telegram| Ao bloquear ou desbloquear o bot, a mudança de status é confirmada sem enviar mensagens ao usuário, evitando erros e novas tentativas de entrega do webhook.
+- fix: |Reenvio de E-mails| Se um destino de `FORWARD_ADDRESS_LIST` falhar (por exemplo, por não estar verificado), o reenvio continua para os demais endereços.
+- fix: |Frontend| Evita que o aviso do site cubra o menu de idiomas.
+- fix: |Frontend| Os avisos do site com ícone de megafone cinza aparecem na parte inferior em celulares e no canto superior direito em tablets e computadores.
+- fix: |Frontend| Os textos de links e URLs longos extraídos pela IA agora ocupam várias linhas na leitura de e-mails no celular.
+- fix: |Frontend| Se um módulo do frontend falhar ao carregar após a implantação, o carregamento será repetido 1, 3 e 8 segundos após a primeira falha, no máximo três vezes por minuto.
+- fix: |Frontend| O Cloudflare Pages retorna HTTP 404 para arquivos ausentes em `/assets/`.
+- fix: |Administração| Evita solicitações duplicadas ao alterar o tipo ou pesquisar códigos de resgate a partir da segunda página.
+- fix: |E-mail| Registrar por que `/user_api/verify_code` rejeita uma solicitação com HTTP 400.
+- fix: |E-mail| Registrar por que `/api/new_address` rejeita uma solicitação com HTTP 400.
+- fix: |E-mail| Se os créditos de envio não carregarem, ainda é possível excluir modelos locais e tentar novamente em ambas as interfaces.
+- fix: |E-mail| Consultar os créditos de envio separadamente para permitir o acesso à caixa de entrada antes da migração do status de aprovação.
+- fix: |Web Push| Uma falha ao cancelar as notificações não impede mais a saída da caixa de correio. O miniaplicativo do Telegram oculta as configurações do Web Push e mantém as inscrições do navegador ao desvincular uma caixa de correio.
+- fix: |Frontend| Ao abrir «Enviar e-mail», as credenciais expiradas da conta não são reutilizadas e a sessão da caixa de entrada permanece ativa.
 - fix: |Frontend| Atualizar o Turnstile se a criação da caixa de correio falhar e aguardar um novo token antes de tentar novamente.
 - fix: |Proxy IMAP| Enviar no STARTTLS a cadeia de certificados completa de `imap_tls_cert` e não apenas o certificado final, para que os clientes não falhem mais com "unable to get local issuer certificate" ao usar um PEM fullchain.
 - fix: |Autenticação| Aplicar o limite de requisições por IP configurado ao login com senha de caixas de e-mail e contas de usuário e comparar as senhas em tempo constante. A comparação em tempo constante também se aplica às senhas de administração e de acesso ao site.

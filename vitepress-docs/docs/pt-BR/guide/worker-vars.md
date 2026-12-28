@@ -20,6 +20,10 @@ A menos que uma entrada ou suas notas descrevam um fallback diferente, um boolea
 | `ENABLE_USER_CREATE_EMAIL` | Texto/JSON   | Não       | Permitir que os usuários criem caixas postais                             | `false`              | `true` |
 | `ENABLE_USER_DELETE_EMAIL` | Texto/JSON   | Não       | Permitir que os usuários apaguem e-mails                                | `false`              | `true` |
 | `ENABLE_MAIL_READ_STATUS`  | Texto/JSON   | Não       | Permite o estado de e-mails lidos/não lidos. Atualize o esquema do banco de dados antes de habilitar. | `false` | `true` |
+| `ENABLE_WEB_PUSH` | Text/JSON | Não | [Notificações de novos e-mails](./feature/mailbox#web-push) · D1 `v0.0.13` | `false` | `true` |
+| `VAPID_PUBLIC_KEY` | Text | Não | Web Push · Chave pública | — | Base64url |
+| `VAPID_PRIVATE_KEY` | Secret | Não | Web Push · Chave privada | — | Base64url |
+| `VAPID_SUBJECT` | Text | Não | Web Push · Contato | — | `mailto:admin@example.com` |
 | `ENABLE_MAIL_PROCESSING`   | Texto/JSON   | Não       | Ative resumos sob demanda e tradução através do [serviço de IA do site](./feature/ai-extract#mail-processing), de forma independente da extração automática | `false` | `true` |
 | `ENABLE_CUSTOM_MAIL_PROCESSING` | Texto/JSON | Não | Permite usar [modelos configurados no navegador](./feature/ai-extract#custom-mail-models) em todas as caixas postais | `false` | `true` |
 | `ENABLE_MAIL_PROCESSING_READ_FROM_SERVER` | Texto/JSON | Não | Leia e analise o e-mail armazenado para resumos e traduções, em vez de aceitar o conteúdo fornecido pelo navegador | `false` | `true` |
@@ -30,6 +34,12 @@ A menos que uma entrada ou suas notas descrevam um fallback diferente, um boolea
 | `MAIL_PROCESSING_API_KEY`  | Secreto      | Para APIs externas | Chave API para o provedor configurado | Nenhum | Definido como um segredo do Worker |
 | `MAIL_PROCESSING_SUMMARY_PROMPT` | Texto | Não | Instruções personalizadas para resumos | Instruções integradas | `Highlight deadlines.` |
 | `MAIL_PROCESSING_TRANSLATION_PROMPT` | Texto | Não | Instruções personalizadas para traduções | Instruções integradas | `Preserve paragraph breaks.` |
+| `ENABLE_AI_SEND_REVIEW` | Texto/JSON   | Não       | [Análise de saída por IA](./feature/ai-extract#send-review) | `false` | `true` |
+| `AI_SEND_REVIEW_PROVIDER` | Texto | Não | Provedor de análise | `workers-ai` | `openai-chat` |
+| `AI_SEND_REVIEW_MODEL` | Texto | Para APIs externas | Modelo de análise | `@cf/cloudflare/clef-flash` (Workers AI) | `@cf/cloudflare/clef` |
+| `AI_SEND_REVIEW_BASE_URL` | Texto        | Não       | Prefixo opcional HTTPS API para o provedor externo selecionado | Fornecedor padrão | `https://api.openai.com/v1` |
+| `AI_SEND_REVIEW_API_KEY`  | Secreto      | Para APIs externas | Chave API para o provedor configurado | Nenhum | Definido como um segredo do Worker |
+| `AI_SEND_REVIEW_PROMPT` | Texto | Não | Regras adicionais | — | `Flag fake support notices.` |
 | `ENABLE_ADDRESS_EXPIRY`    | Texto/JSON   | Não       | Permite a expiração opcional por endereço (`expiresAt`), a aplicação da expiração e a limpeza via cron. Atualize o banco de dados para `v0.0.11` antes de ativar; desativar a aplicação de pausas e a limpeza sem apagar os prazos salvos | `false` | `true` |
 | `ENABLE_REDEEM_CODE`       | Texto/JSON   | Não       | Permite a página de resgate, as APIs de resgate público e a gestão de resgate por administrador | `false` | `true` |
 | `REDEEM_CODE_URL`          | Texto        | Não       | URL externa para obter códigos de resgate                           | Vazio; link oculto   | `https://example.com/redeem-codes` |
@@ -67,6 +77,7 @@ Quando `ADMIN_API_IP_WHITELIST` não está definido ou está vazio, os IPs de or
 | `DOMAIN_LABELS`                       | JSON      | Não       | Para domínios em chinês, use DOMAIN_LABELS para exibir nomes localizados.                                                                                                                                                 | `[]`; nomes originais | `["中文.awsl.uk", "dreamhunter2333.xyz"]` |
 | `ENABLE_AUTO_REPLY`                   | Texto/JSON | Não       | Permite respostas automáticas por e-mail. O filtro de remetente (`source_prefix`) suporta três modos: vazio para corresponder a todos os remetentes, prefixo para correspondência com `startsWith`, ou sintaxe `/regex/` para correspondência regex (por exemplo, `/@example\.com$/`). | `false` | `true` |
 | `DEFAULT_SEND_BALANCE`                | Número/Texto | Não     | Saldo padrão para envio de e-mails. Quando maior que `0`, é inicializado automaticamente quando os usuários abrem a página de configurações ou enviam um e-mail pela primeira vez.                                                                   | `0`                  | `1`                                       |
+| `DISABLE_ANONYMOUS_DEFAULT_SEND_BALANCE` | Texto/JSON | Não | Conceder saldo inicial apenas a caixas vinculadas a contas cadastradas. | `false` | `true` |
 | `ENABLE_ADDRESS_PASSWORD`             | Texto/JSON | Não       | Ative o suporte a senha de endereço; as senhas são geradas para novos endereços e podem ser usadas para login e modificação                                                                                            | `false`              | `true`                                    |
 | `ADDRESS_PASSWORD_LOGIN_ONLY`         | Texto/JSON | Não       | Só funciona com `ENABLE_ADDRESS_PASSWORD=true`. Mostra apenas o login com senha e emite JWTs para a caixa postal renováveis de 30 dias na criação, login e acesso autorizado. Credenciais legadas, links e acesso à API continuam compatíveis. Veja [sessões de caixa postal](./feature/mail-api#mailbox-password-jwt-validation-and-renewal). | `false` | `true` |
 | `ENABLE_AGENT_EMAIL_INFO`             | Texto/JSON | Não       | Exibir informações de acesso ao Agente de IA na caixa de diálogo "Credenciais de Endereço e Métodos de Conexão" do frontend (Endereço JWT, APIs de e-mail parseado, link de habilidade)                                                                           | `false`              | `true`                                    |

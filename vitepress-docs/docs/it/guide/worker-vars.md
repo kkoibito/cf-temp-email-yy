@@ -20,6 +20,10 @@ A meno che una voce o le sue note descrivono un diverso fallback, un `Text/JSON`
 | `ENABLE_USER_CREATE_EMAIL` | Testo/JSON   | No.       | Se consentire agli utenti di creare caselle di posta                             | `false`              | `true` |
 | `ENABLE_USER_DELETE_EMAIL` | Testo/JSON   | No.       | Se consentire agli utenti di eliminare le email                                | `false`              | `true` |
 | `ENABLE_MAIL_READ_STATUS`  | Testo/JSON   | No.       | Consente di leggere / non leggere lo stato della posta. Aggiornare lo schema del database prima di abilitare | `false` | `true` |
+| `ENABLE_WEB_PUSH` | Text/JSON | No | [Notifiche per nuove email](./feature/mailbox#web-push) · D1 `v0.0.13` | `false` | `true` |
+| `VAPID_PUBLIC_KEY` | Text | No | Web Push · Chiave pubblica | — | Base64url |
+| `VAPID_PRIVATE_KEY` | Secret | No | Web Push · Chiave privata | — | Base64url |
+| `VAPID_SUBJECT` | Text | No | Web Push · Contatto | — | `mailto:admin@example.com` |
 | `ENABLE_MAIL_PROCESSING`   | Testo/JSON   | No.       | Abilitare i riassunti e la traduzione on-demand tramite [sito AI servizio](./feature/ai-extract#mail-processing), indipendentemente dall'estrazione automatica | `false` | `true` |
 | `ENABLE_CUSTOM_MAIL_PROCESSING` | Testo/JSON | No. | Consente di usare [modelli configurati nel browser](./feature/ai-extract#custom-mail-models) per tutte le caselle | `false` | `true` |
 | `ENABLE_MAIL_PROCESSING_READ_FROM_SERVER` | Testo/JSON | No. | Leggere e analizzare l'email memorizzata per i riassunti e la traduzione invece di accettare il contenuto fornito dal browser | `false` | `true` |
@@ -30,6 +34,12 @@ A meno che una voce o le sue note descrivono un diverso fallback, un `Text/JSON`
 | `MAIL_PROCESSING_API_KEY`  | Segreto      | Per le API esterne | API chiave per il fornitore configurato | Nessuno | Set come segreto Worker |
 | `MAIL_PROCESSING_SUMMARY_PROMPT` | Testo | No. | Istruzioni personalizzate per i riassunti | Istruzioni integrate | `Highlight deadlines.` |
 | `MAIL_PROCESSING_TRANSLATION_PROMPT` | Testo | No. | Istruzioni personalizzate per le traduzioni | Istruzioni integrate | `Preserve paragraph breaks.` |
+| `ENABLE_AI_SEND_REVIEW` | Testo/JSON   | No.       | [Controllo IA della posta in uscita](./feature/ai-extract#send-review) | `false` | `true` |
+| `AI_SEND_REVIEW_PROVIDER` | Testo | No. | Fornitore del controllo | `workers-ai` | `openai-chat` |
+| `AI_SEND_REVIEW_MODEL` | Testo | Per le API esterne | Modello di controllo | `@cf/cloudflare/clef-flash` (Workers AI) | `@cf/cloudflare/clef` |
+| `AI_SEND_REVIEW_BASE_URL` | Testo        | No.       | Prefisso HTTPS API opzionale per il fornitore esterno selezionato | Predefinizione del provider | `https://api.openai.com/v1` |
+| `AI_SEND_REVIEW_API_KEY`  | Segreto      | Per le API esterne | API chiave per il fornitore configurato | Nessuno | Set come segreto Worker |
+| `AI_SEND_REVIEW_PROMPT` | Testo | No. | Regole aggiuntive | — | `Flag fake support notices.` |
 | `ENABLE_ADDRESS_EXPIRY` | Testo/JSON | No. | Abilita la scadenza per indirizzo (`expiresAt`) e la relativa pulizia. Per database esistenti, [migra prima lo schema a v0.0.11](./feature/new-address-api#optional-expiration-time-expiresat). Disattivare la funzione sospende i controlli e la pulizia senza cancellare le scadenze salvate. | `false` | `true` |
 | `ENABLE_REDEEM_CODE`       | Testo/JSON   | No.       | Abilita la pagina di redenzione, le API di redenzione pubblica e la gestione della redenzione di Admin | `false` | `true` |
 | `REDEEM_CODE_URL`          | Testo        | No.       | URL esterno per ottenere i codici di riscatto                           | Vuoto; link nascosto   | `https://example.com/redeem-codes` |
@@ -67,6 +77,7 @@ Quando `ADMIN_API_IP_WHITELIST` non è impostato o vuoto, gli IP di origine non 
 | `DOMAIN_LABELS`                       | JSON      | No.       | Per i domini cinesi, utilizzare DOMAIN_LABELS per visualizzare i nomi localizzati                                                                                                                                                 | `[]` ; nomi originali | `["中文.awsl.uk", "dreamhunter2333.xyz"]` |
 | `ENABLE_AUTO_REPLY`                   | Testo/JSON | No.       | Consentire risposte e-mail automatiche. Il filtro sender ( `source_prefix` ) supporta tre modalità: vuoto per abbinare tutti i mittenti, prefisso per corrispondenza `startsWith`, o sintassi `/regex/` per corrispondenza regex (ad esempio `/@example\.com$/` ) | `false` | `true` |
 | `DEFAULT_SEND_BALANCE`                | Numero/Testo | No.     | Quando maggiore di `0` , viene auto-initializzato quando gli utenti aprono la pagina delle impostazioni o inviano la posta per la prima volta                                                                   | `0`                  | `1`                                       |
+| `DISABLE_ANONYMOUS_DEFAULT_SEND_BALANCE` | Testo/JSON | No. | Assegna il saldo iniziale solo alle caselle collegate ad account registrati. | `false` | `true` |
 | `ENABLE_ADDRESS_PASSWORD`             | Testo/JSON | No.       | Abilitare il supporto password dell'indirizzo; le password vengono generate per nuovi indirizzi e possono essere utilizzate per il login e la modifica                                                                                            | `false`              | `true`                                    |
 | `ADDRESS_PASSWORD_LOGIN_ONLY`         | Testo/JSON | No.       | Efficace solo con `ENABLE_ADDRESS_PASSWORD=true`. Mostra solo password login e problemi rinnovabile casella di posta di 30 giorni JWTs alla creazione, login, e accesso autorizzato. API l'accesso rimane compatibile. Vedi [sessioni di mailbox](./feature/mail-api#mailbox-password-jwt-validation-and-renewal) | `false` | `true` |
 | `ENABLE_AGENT_EMAIL_INFO`             | Testo/JSON | No.       | Mostra informazioni sull'accesso dell'agente AI nella finestra di dialogo "Address Credentials & Connection Methods" (Indirizzo JWT, API di posta parsed, link di abilità)                                                                           | `false`              | `true`                                    |

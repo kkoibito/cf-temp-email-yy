@@ -20,6 +20,10 @@ Sofern eine Eintragung oder ihre Anmerkungen einen anderen Fallback beschreiben,
 | `ENABLE_USER_CREATE_EMAIL` | Text/JSON   | Kein       | Ob Benutzer Postfächer erstellen dürfen                             | `false`              | `true` |
 | `ENABLE_USER_DELETE_EMAIL` | Text/JSON   | Kein       | Ob Benutzer E-Mails löschen dürfen                                | `false`              | `true` |
 | `ENABLE_MAIL_READ_STATUS`  | Text/JSON   | Kein       | Ermöglicht den Zustand „gelesen/ungelesen“ der E-Mails. Erweitern Sie das Datenbankschema, bevor Sie das Feature aktivieren. | `false` | `true` |
+| `ENABLE_WEB_PUSH` | Text/JSON | Nein | [Benachrichtigungen bei neuen E-Mails](./feature/mailbox#web-push) · D1 `v0.0.13` | `false` | `true` |
+| `VAPID_PUBLIC_KEY` | Text | Nein | Web Push · Öffentlicher Schlüssel | — | Base64url |
+| `VAPID_PRIVATE_KEY` | Secret | Nein | Web Push · Privater Schlüssel | — | Base64url |
+| `VAPID_SUBJECT` | Text | Nein | Web Push · Kontakt | — | `mailto:admin@example.com` |
 | `ENABLE_MAIL_PROCESSING`   | Text/JSON   | Kein       | Erhöhen Sie auf Anfrage Zusammenfassungen und Übersetzungen über den [Site AI-Dienst](./feature/ai-extract#mail-processing), unabhängig von der automatischen Extraktion | `false` | `true` |
 | `ENABLE_CUSTOM_MAIL_PROCESSING` | Text/JSON | Nein | Erlaubt [eigene Modelle](./feature/ai-extract#custom-mail-models) für alle Postfächer | `false` | `true` |
 | `ENABLE_MAIL_PROCESSING_READ_FROM_SERVER` | Text/JSON | Kein | Lese und analysiere die gespeicherte E-Mail für Zusammenfassungen und Übersetzungen, anstatt den von dem Browser bereitgestellten Inhalt zu akzeptieren | `false` | `true` |
@@ -30,6 +34,12 @@ Sofern eine Eintragung oder ihre Anmerkungen einen anderen Fallback beschreiben,
 | `MAIL_PROCESSING_API_KEY`  | Geheimnis      | Für externe APIs | API-Schlüssel für den konfigurierten Anbieter | Keines | Setzen als Worker-Secret |
 | `MAIL_PROCESSING_SUMMARY_PROMPT` | Text | Kein | Benutzerdefinierte Anleitungen für Zusammenfassungen | In内置anleitungen | `Highlight deadlines.` |
 | `MAIL_PROCESSING_TRANSLATION_PROMPT` | Text | Kein | Benutzerdefinierte Anweisungen für Übersetzungen | In内置anleitungen | `Preserve paragraph breaks.` |
+| `ENABLE_AI_SEND_REVIEW` | Text/JSON   | Kein       | [KI-Prüfung ausgehender E-Mails](./feature/ai-extract#send-review) | `false` | `true` |
+| `AI_SEND_REVIEW_PROVIDER` | Text | Kein | Prüfdienst | `workers-ai` | `openai-chat` |
+| `AI_SEND_REVIEW_MODEL` | Text | Für externe APIs | Prüfmodell | `@cf/cloudflare/clef-flash` (Workers AI) | `@cf/cloudflare/clef` |
+| `AI_SEND_REVIEW_BASE_URL` | Text        | Kein       | Optionaler HTTPS-API-Prefix für den ausgewählten externen Anbieter | Anbieter Standard | `https://api.openai.com/v1` |
+| `AI_SEND_REVIEW_API_KEY`  | Geheimnis      | Für externe APIs | API-Schlüssel für den konfigurierten Anbieter | Keines | Setzen als Worker-Secret |
+| `AI_SEND_REVIEW_PROMPT` | Text | Kein | Zusätzliche Regeln | — | `Flag fake support notices.` |
 | `ENABLE_ADDRESS_EXPIRY`    | Text/JSON   | Kein       | Ermöglicht die optionale Ablaufzeit für jede Adresse (`expiresAt`), die Durchsetzung der Ablaufzeit sowie die Cron-Entfernung. Aktualisieren Sie die Datenbank auf `v0.0.11` vor der Aktivierung; die Deaktivierung stoppt die Durchsetzung der Ablaufzeit und die Entfernung ohne Löschung der gespeicherten Deadlines. | `false` | `true` |
 | `ENABLE_REDEEM_CODE`       | Text/JSON   | Kein       | Ermöglicht die Rückgabeseite, öffentliche Rückgabe-APIs und die Verwaltung der Admin-Rückgabe | `false` | `true` |
 | `REDEEM_CODE_URL`          | Text        | Kein       | Externer URL zur Erhaltung von Einlösecodes                           | Leer; Link versteckt   | `https://example.com/redeem-codes` |
@@ -67,6 +77,7 @@ Wenn `ADMIN_API_IP_WHITELIST` nicht gesetzt oder leer ist, werden die Quell-IPs 
 | `DOMAIN_LABELS`                       | JSON      | Kein       | Für chinesische Domains verwenden Sie DOMAIN_LABELS, um lokalisierte Namen anzuzeigen.                                                                                                                                                 | `[]`; ursprüngliche Namen | `["中文.awsl.uk", "dreamhunter2333.xyz"]` |
 | `ENABLE_AUTO_REPLY`                   | Text/JSON | Kein       | Automatische E-Mail-Antworten erlauben. Der Sender-Filter (`source_prefix`) unterstützt drei Modi: leer, um alle Sender zu erfassen, ein Präfix für die `startsWith`-Matchung oder die `/regex/`-Syntax für regex-Matchungen (z. B. `/@example\.com$/`). | `false` | `true` |
 | `DEFAULT_SEND_BALANCE`                | Zahl/Text | Kein     | Standardwert für die E-Mail-Sendmenge. Wenn dieser Wert größer als `0` ist, wird er automatisch initialisiert, wenn die Benutzer die Einstellungsseite öffnen oder zum ersten Mal eine E-Mail senden.                                                                   | `0`                  | `1`                                       |
+| `DISABLE_ANONYMOUS_DEFAULT_SEND_BALANCE` | Text/JSON | Kein | Startguthaben nur für Postfächer vergeben, die mit registrierten Konten verknüpft sind. | `false` | `true` |
 | `ENABLE_ADDRESS_PASSWORD`             | Text/JSON | Kein       | Erhöhen Sie die Unterstützung für Adresspasswörter; Passwörter werden für neue Adressen erstellt und können für Anmeldung und Änderung verwendet werden.                                                                                            | `false`              | `true`                                    |
 | `ADDRESS_PASSWORD_LOGIN_ONLY`         | Text/JSON | Kein       | Nur dann wirksam, wenn `ENABLE_ADDRESS_PASSWORD=true` gesetzt ist. Zeigt nur Passwortanmeldung an und erstellt bei Erstellung, Anmeldung und autorisiertem Zugriff erneuerbare 30-tägige Postfach-JWTs. Alte Zugangsdaten, Links und API-Zugriff bleiben kompatibel. Siehe [Postfach-Sessions](./feature/mail-api#mailbox-password-jwt-validation-and-renewal) | `false` | `true` |
 | `ENABLE_AGENT_EMAIL_INFO`             | Text/JSON | Kein       | Zeigen der Zugriffsinformationen des AI-Agenten im Frontend-Dialog „Adresszertifikate & Verbindungsmethoden“ (Adress-JWT, parsed-mail-APIs, Skill-Link)                                                                           | `false`              | `true`                                    |

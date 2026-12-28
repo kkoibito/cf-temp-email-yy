@@ -19,6 +19,15 @@
 
 ### Features
 
+- feat: |UI| Refresh entry views (Login, Address Bar, Redeem, About) with theme-aware cards, cleaner spacing, and responsive modals.
+- feat: |UI| Refresh top navigation bar, footer, and page shell with sticky header, quick theme toggle, and fullscreen mobile drawer with tri-state theme switcher.
+- feat: |UI| Add Auto/Light/Dark theme modes with 5 built-in light and dark presets in Appearance settings.
+- feat: |Email| Allow each Resend fallback to be limited to specific sender domains.
+- feat: |Email| Allow sites to restrict default send credits to linked mailboxes and track request reviews. Deleting a mailbox retains its request and disables sending.
+- feat: |Email| Save and reuse custom email templates in this browser, separately for each mailbox (#790).
+- feat: |Web Push| Enable new mail notifications even when the mailbox page is closed.
+- feat: |Email| Add optional AI screening to block abusive outgoing user mail. System verification emails count toward site-wide send limits without using the sender’s address balance.
+- feat: |Email| Add opt-in Resend or SMTP fallback and a multi-select dropdown for backup verification senders. Send verification emails in the user’s language.
 - feat: |i18n| Add Vietnamese (`vi`) to the interface, Worker messages, Telegram, and AI email summaries and translations.
 - feat: |Frontend| Add the miuix_frontend frontend.
 - feat: |Admin| Set the random letter count and a custom prefix when creating one or multiple mailboxes.
@@ -29,6 +38,29 @@
 
 ### Bug Fixes
 
+- fix: |Frontend| Show empty folders and keep Mailbox Settings visible on mobile. Remove deleted mailboxes from the local list.
+- fix: |Frontend| Keep the mailbox name and domain together when space allows, center Turnstile and move Refresh to the top right.
+- fix: |Frontend| Return to sign-in when mailbox creation becomes unavailable and keep keyboard selection when hovering over disabled options.
+- fix: |Frontend| Keep the destination URL when retrying a failed lazy-loaded page.
+- fix: |Frontend| Retry loading the main stylesheet up to three times without reloading the page.
+- fix: |Frontend| Show full theme mode and preset names on narrow screens in Appearance.
+- fix: |Frontend| Align announcement text on the About page with the reading direction.
+- fix: |API| Return HTTP 400 for malformed JSON request bodies.
+- fix: |i18n| List Simplified Chinese first and English second in language menus without changing browser language detection.
+- fix: |Telegram| Acknowledge bot status updates without replying when users block or unblock the bot, preventing failed webhook deliveries and retries.
+- fix: |Mail Forwarding| Keep forwarding to the remaining `FORWARD_ADDRESS_LIST` addresses when one destination fails, for example because it is not verified.
+- fix: |Frontend| Keep the language menu accessible while a site announcement is open.
+- fix: |Frontend| Show site announcements with a muted megaphone at the bottom on phones and at the top right on tablets and desktops.
+- fix: |Frontend| Wrap long AI-extracted link labels and URLs in the mobile mail reader.
+- fix: |Frontend| If a frontend module fails to load after deployment, retry after 1, 3 and 8 seconds, up to three times per minute.
+- fix: |Frontend| Return HTTP 404 for missing files under `/assets/` on Cloudflare Pages.
+- fix: |Admin| Avoid duplicate requests when changing the redemption code type or searching from a later page.
+- fix: |Email| Log why `/user_api/verify_code` rejects a request with HTTP 400.
+- fix: |Email| Log why `/api/new_address` rejects a request with HTTP 400.
+- fix: |Email| Keep local templates available for deletion when send credits fail to load and let users retry in both web clients.
+- fix: |Email| Load send credits separately so the inbox works before the sender review migration.
+- fix: |Web Push| Failed push revocation no longer blocks mailbox logout. The Telegram Mini App hides Web Push settings and leaves browser subscriptions intact when unlinking a mailbox.
+- fix: |Frontend| Keep the mailbox signed in and stop retrying expired account credentials when opening Send Mail.
 - fix: |Frontend| Refresh Turnstile after a failed mailbox creation attempt and wait for a new token before retrying.
 - fix: |IMAP Proxy| Send the full certificate chain from `imap_tls_cert` on STARTTLS instead of only the leaf certificate, so clients no longer fail with "unable to get local issuer certificate" when it is a fullchain PEM.
 - fix: |Authentication| Apply the configured IP rate limit to mailbox and user password logins and use timing-safe password comparisons. Use timing-safe comparisons for admin and site passwords as well.

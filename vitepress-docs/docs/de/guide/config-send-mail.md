@@ -21,14 +21,18 @@ Jeder `/api/send_mail`-Anfrage passt die Kanäle in dieser Reihenfolge ab; **der
 
 | Bestellung | Bedingung | Kanal | Gesamtbetrag abziehen |
 |-------|-----------|---------|----------------|
-| 1 | `SEND_MAIL` bindet **UND** den Empfänger in `verifiedAddressList` | Cloudflare-Bindung (Compat-Modus) | Kein |
+| 1 | `SEND_MAIL` bindet **UND** den Empfänger in `verifiedAddressList` | Cloudflare-Bindung (Compat-Modus) | Nein bei direktem Erfolg |
 | 2 | `RESEND_TOKEN` oder `RESEND_TOKEN_<DOMAIN>` setzen | API erneut senden | Ja |
 | 3 | `SMTP_CONFIG` enthält einen Eintrag für den aktuellen Domainnamen | worker-mailer SMTP | Ja |
 | 4 | `SEND_MAIL` ist gebunden und der Absenderdomänenliste von `SEND_MAIL_DOMAINS` entspricht, oder die Liste ist nicht gesetzt/leer (keines der oben genannten) | **Cloudflare-Bindung (empfohlen als primäre Lösung)** | Ja |
 | — | Keines der oben Genannten | Fehler auslösen | — |
 
 > [!NOTE]
-> Fehler bei der Sendung der Bindung geben direkt einen Fehler zurück.
+> Hinterlegen Sie im Worker-Secret `SEND_MAIL_FALLBACK_PROVIDERS` eine geordnete JSON-Liste, etwa `[{"provider":"resend","resendToken":"re_..."},{"provider":"smtp","smtpConfig":{"example.com":{"host":"smtp.example.com","port":465,"secure":true,"authType":["plain","login"],"credentials":{"username":"...","password":"..."}}}}]`. Jeder Eintrag verwendet ein eigenes Resend-Token oder SMTP-Einstellungen je Absenderdomain im Format von `SMTP_CONFIG`. Bei jedem Sendefehler wird der nächste Eintrag versucht, bis der Versand gelingt. Eine Zeitüberschreitung nach der Annahme kann zu doppelter Zustellung führen. Bei erfolgreichem Ersatzversand gelten die üblichen Guthabenregeln.
+>
+> Mit `"domains":["example.com"]` gilt ein Resend-Ersatzeintrag nur für exakt passende Absenderdomains. Groß- und Kleinschreibung sowie Leerzeichen am Anfang und Ende werden ignoriert. Ohne `domains` gilt der Eintrag für alle Domains. Bei `[]` wird er übersprungen.
+>
+> Behalten Sie in den Benutzereinstellungen der Administration den primären Absender bei und fügen Sie die Ersatzadressen unter **Ersatzabsender für Bestätigungsmails** in der gewünschten Reihenfolge hinzu. Jede Adresse muss eine eingerichtete Absenderdomain verwenden. Jeder Versuch nutzt denselben Bestätigungscode. Wer den Ordner „Gesendet“ des verwendeten Postfachs einsehen kann, kann den Code lesen. Bestätigungsmails des Systems zählen zum globalen Versandlimit, ohne das Guthaben der Absenderadresse zu belasten.
 
 ## Verwendung der Cloudflare `send_email`-Bindung (Empfohlen) {#using-the-cloudflare-send-email-binding-recommended}
 
@@ -187,6 +191,10 @@ Die Anfrage betrifft nur die Adresse, die zu diesem Zeitpunkt ausgewählt wurde.
 
 Eine E-Mail-Adresse benötigt ihren eigenen Sendungsbestand, um E-Mails zu versenden. Der Bestandmechanismus funktioniert wie folgt:
 
+D1 `v0.0.14` · `DISABLE_ANONYMOUS_DEFAULT_SEND_BALANCE = true` · `DEFAULT_SEND_BALANCE = 5`
+
+Mit diesen Einstellungen erhalten verknüpfte Postfächer einmalig 5 Guthabenpunkte, sofern noch kein Eintrag zur Sendeberechtigung vorliegt. Auch offene Anträge verhindern die Gutschrift. Automatische Zuteilungen gelten als geprüft, manuelle Anträge als ausstehend. Beim Löschen eines Postfachs bleibt ein vorhandener Eintrag als widerrufen erhalten. Der Versand wird gesperrt und das Guthaben auf null gesetzt. Nach Neuanlage kann mit null Guthaben erneut eine Prüfung beantragt werden. Nur wenn ein Administrator den Eintrag löscht, entsteht erneut Anspruch auf das Startguthaben.
+
 1. **Automatische Initialisierung des Standardquotums**: Wenn `DEFAULT_SEND_BALANCE > 0` ist, initialisiert das System automatisch das Standardquotum, sobald der Benutzer die Sendepage öffnet oder zum ersten Mal die send-mail API aufruft.
 2. **Manuelles Anforderungsformular**: Wenn `DEFAULT_SEND_BALANCE = 0` ist, wechseln Sie im Frontend zur Ziel-E-Mail-Adresse und klicken Sie auf **Request Access**, um ein offenes Senden-Anmeldungsverzeichnis für die aktuelle Adresse zu erstellen.
 3. **Unbegrenztes Senden**: Die folgenden Methoden können die Kontostandsprüfungen umgehen:
@@ -194,9 +202,9 @@ Eine E-Mail-Adresse benötigt ihren eigenen Sendungsbestand, um E-Mails zu verse
    - Konfigurieren Sie die Umgebungsvariable `NO_LIMIT_SEND_ROLE`, um Rollen anzugeben, die ohne Einschränkungen senden können.
 
 > [!NOTE]
-> `DEFAULT_SEND_BALANCE` fügt nur eine anfängliche Quoten für Adressen ein, die noch keine Zeile mit `address_sender` haben (`ON CONFLICT DO NOTHING`); bestehende Zeilen – einschließlich solcher, die von den Admins deaktiviert oder bearbeitet wurden – werden durch den Laufzeitpfad niemals verändert. Die Wiederherstellung einer zuvor deaktivierten oder vorhandenen Adresse muss über den Admin-Console erfolgen (aktivieren + Guthaben setzen).
+> Ein Code erhöht das Sendeguthaben. Berechtigte Postfächer ohne Eintrag erhalten zuerst das Startguthaben. Wurde ein Eintrag beim Löschen widerrufen, wird nach Neuanlage nur das eingelöste Guthaben freigeschaltet. Eine administrative Sperre kann nur ein Administrator aufheben.
 >
-> Schicht 1 (`verifiedAddressList` Hits) entzieht keinen Saldo ab, aber sie zählt dennoch zu den Sendungsbegrenzungen; Schichten 2/3/4 entziehen jedoch den Saldo ab.
+> Eine erfolgreiche Direktzustellung im Kompatibilitätsmodus zählt zum Sendelimit, verbraucht aber kein Guthaben. Bei Absendern mit Guthabenprüfung wird für erfolgreiche Sendungen über die Stufen 2 bis 4 oder einen Ersatzkanal Guthaben abgezogen.
 >
 > Die Sendenbeschränkungen gelten für **alle** Sendekanäle, einschließlich der Admin-Sendendestinationen.
 >

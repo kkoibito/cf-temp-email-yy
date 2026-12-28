@@ -20,6 +20,10 @@ Unless an entry or its notes describe a different fallback, a `Text/JSON` boolea
 | `ENABLE_USER_CREATE_EMAIL` | Text/JSON   | No       | Whether to allow users to create mailboxes                             | `false`              | `true` |
 | `ENABLE_USER_DELETE_EMAIL` | Text/JSON   | No       | Whether to allow users to delete emails                                | `false`              | `true` |
 | `ENABLE_MAIL_READ_STATUS`  | Text/JSON   | No       | Enables read/unread mail state. Upgrade the database schema before enabling | `false` | `true` |
+| `ENABLE_WEB_PUSH` | Text/JSON | No | [New mail notifications](./feature/mailbox#web-push) · D1 `v0.0.13` | `false` | `true` |
+| `VAPID_PUBLIC_KEY` | Text | No | Web Push · Public key | — | Base64url |
+| `VAPID_PRIVATE_KEY` | Secret | No | Web Push · Private key | — | Base64url |
+| `VAPID_SUBJECT` | Text | No | Web Push · Contact | — | `mailto:admin@example.com` |
 | `ENABLE_MAIL_PROCESSING`   | Text/JSON   | No       | Enable on-demand summaries and translation via the [site AI service](./feature/ai-extract#mail-processing), independently of automatic extraction | `false` | `true` |
 | `ENABLE_CUSTOM_MAIL_PROCESSING` | Text/JSON | No | Allow [browser-configured models](./feature/ai-extract#custom-mail-models) for all mailboxes | `false` | `true` |
 | `ENABLE_MAIL_PROCESSING_READ_FROM_SERVER` | Text/JSON | No | Read and parse the stored email for summaries and translation instead of accepting browser-provided content | `false` | `true` |
@@ -30,6 +34,12 @@ Unless an entry or its notes describe a different fallback, a `Text/JSON` boolea
 | `MAIL_PROCESSING_API_KEY`  | Secret      | For external APIs | API key for the configured provider | None | Set as a Worker secret |
 | `MAIL_PROCESSING_SUMMARY_PROMPT` | Text | No | Custom instructions for summaries | Built-in instructions | `Highlight deadlines.` |
 | `MAIL_PROCESSING_TRANSLATION_PROMPT` | Text | No | Custom instructions for translations | Built-in instructions | `Preserve paragraph breaks.` |
+| `ENABLE_AI_SEND_REVIEW` | Text/JSON   | No       | [AI review of outgoing mail](./feature/ai-extract#send-review) | `false` | `true` |
+| `AI_SEND_REVIEW_PROVIDER` | Text | No | Review provider | `workers-ai` | `openai-chat` |
+| `AI_SEND_REVIEW_MODEL` | Text | For external APIs | Review model | `@cf/cloudflare/clef-flash` (Workers AI) | `@cf/cloudflare/clef` |
+| `AI_SEND_REVIEW_BASE_URL` | Text        | No       | Optional HTTPS API prefix for the selected external provider | Provider default | `https://api.openai.com/v1` |
+| `AI_SEND_REVIEW_API_KEY`  | Secret      | For external APIs | API key for the configured provider | None | Set as a Worker secret |
+| `AI_SEND_REVIEW_PROMPT` | Text | No | Additional policy | — | `Flag fake support notices.` |
 | `ENABLE_ADDRESS_EXPIRY`    | Text/JSON   | No       | Enables optional per-address expiration (`expiresAt`), expiry enforcement, and cron cleanup. Upgrade database to `v0.0.11` before enabling; disabling pauses enforcement and cleanup without erasing saved deadlines | `false` | `true` |
 | `ENABLE_REDEEM_CODE`       | Text/JSON   | No       | Enables the redemption page, public redemption APIs, and Admin redemption management | `false` | `true` |
 | `REDEEM_CODE_URL`          | Text        | No       | External URL for obtaining redemption codes                           | Empty; link hidden   | `https://example.com/redeem-codes` |
@@ -67,6 +77,7 @@ When `ADMIN_API_IP_WHITELIST` is unset or empty, source IPs are not restricted. 
 | `DOMAIN_LABELS`                       | JSON      | No       | For Chinese domains, use DOMAIN_LABELS to display localized names                                                                                                                                                 | `[]`; original names | `["中文.awsl.uk", "dreamhunter2333.xyz"]` |
 | `ENABLE_AUTO_REPLY`                   | Text/JSON | No       | Allow automatic email replies. Sender filter (`source_prefix`) supports three modes: empty to match all senders, prefix for `startsWith` matching, or `/regex/` syntax for regex matching (e.g. `/@example\.com$/`) | `false` | `true` |
 | `DEFAULT_SEND_BALANCE`                | Number/Text | No     | Default email sending balance. When greater than `0`, it is auto-initialized when users open the settings page or send mail for the first time                                                                   | `0`                  | `1`                                       |
+| `DISABLE_ANONYMOUS_DEFAULT_SEND_BALANCE` | Text/JSON | No | Grant the default send balance only to mailboxes linked to registered accounts. | `false` | `true` |
 | `ENABLE_ADDRESS_PASSWORD`             | Text/JSON | No       | Enable address password support; passwords are generated for new addresses and can be used for login and modification                                                                                            | `false`              | `true`                                    |
 | `ADDRESS_PASSWORD_LOGIN_ONLY`         | Text/JSON | No       | Effective only with `ENABLE_ADDRESS_PASSWORD=true`. Shows only password login and issues renewable 30-day mailbox JWTs at creation, login, and authorized access. Legacy credentials, links, and API access remain compatible. See [mailbox sessions](./feature/mail-api#mailbox-password-jwt-validation-and-renewal) | `false` | `true` |
 | `ENABLE_AGENT_EMAIL_INFO`             | Text/JSON | No       | Show AI Agent access info in the frontend "Address Credentials & Connection Methods" dialog (Address JWT, parsed-mail APIs, skill link)                                                                           | `false`              | `true`                                    |

@@ -20,6 +20,10 @@
 | `ENABLE_USER_CREATE_EMAIL` | Текст: JSON   | Нет.       | Позволить ли пользователям создавать почтовые ящики                             | `false`              | `true` |
 | `ENABLE_USER_DELETE_EMAIL` | Текст: JSON   | Нет.       | Позволить ли пользователям удалять электронные письма                                | `false`              | `true` |
 | `ENABLE_MAIL_READ_STATUS`  | Текст: JSON   | Нет.       | Позволяет читать/не читать состояние почты. Обновить схему базы данных, прежде чем включить | `false` | `true` |
+| `ENABLE_WEB_PUSH` | Text/JSON | Нет | [Уведомления о новых письмах](./feature/mailbox#web-push) · D1 `v0.0.13` | `false` | `true` |
+| `VAPID_PUBLIC_KEY` | Text | Нет | Web Push · Открытый ключ | — | Base64url |
+| `VAPID_PRIVATE_KEY` | Secret | Нет | Web Push · Закрытый ключ | — | Base64url |
+| `VAPID_SUBJECT` | Text | Нет | Web Push · Контакт | — | `mailto:admin@example.com` |
 | `ENABLE_MAIL_PROCESSING`   | Текст: JSON   | Нет.       | Включите резюме по запросу и перевод через [Сайт AI Сервис](./feature/ai-extract#mail-processing)независимо от автоматического извлечения | `false` | `true` |
 | `ENABLE_CUSTOM_MAIL_PROCESSING` | Текст: JSON | Нет. | Разрешить [настройку модели в браузере](./feature/ai-extract#custom-mail-models) для всех ящиков | `false` | `true` |
 | `ENABLE_MAIL_PROCESSING_READ_FROM_SERVER` | Текст: JSON | Нет. | Читайте и анализируйте сохраненную электронную почту для резюме и перевода вместо того, чтобы принимать контент, предоставляемый браузером. | `false` | `true` |
@@ -30,6 +34,12 @@
 | `MAIL_PROCESSING_API_KEY`  | Тайна      | Для внешних API | Ключ API для настроенного провайдера | Ни одного | Набор секретов Worker |
 | `MAIL_PROCESSING_SUMMARY_PROMPT` | Текст | Нет. | Инструкция по составлению резюме | Встроенные инструкции | `Highlight deadlines.` |
 | `MAIL_PROCESSING_TRANSLATION_PROMPT` | Текст | Нет. | Инструкции по переводу на заказ | Встроенные инструкции | `Preserve paragraph breaks.` |
+| `ENABLE_AI_SEND_REVIEW` | Текст: JSON   | Нет.       | [Проверка исходящих писем с помощью ИИ](./feature/ai-extract#send-review) | `false` | `true` |
+| `AI_SEND_REVIEW_PROVIDER` | Текст | Нет. | Сервис проверки | `workers-ai` | `openai-chat` |
+| `AI_SEND_REVIEW_MODEL` | Текст | Для внешних API | Модель проверки | `@cf/cloudflare/clef-flash` (Workers AI) | `@cf/cloudflare/clef` |
+| `AI_SEND_REVIEW_BASE_URL` | Текст        | Нет.       | Дополнительный префикс HTTPS API для выбранного внешнего провайдера | Дефолт поставщика | `https://api.openai.com/v1` |
+| `AI_SEND_REVIEW_API_KEY`  | Тайна      | Для внешних API | Ключ API для настроенного провайдера | Ни одного | Набор секретов Worker |
+| `AI_SEND_REVIEW_PROMPT` | Текст | Нет. | Дополнительные правила | — | `Flag fake support notices.` |
 | `ENABLE_ADDRESS_EXPIRY`    | Текст: JSON   | Нет.       | Включает опциональное истечение срока действия по адресу (`expiresAt`), обеспечение соблюдения срока действия и очистку cron. Обновление базы данных до `v0.0.11` перед включением; отключение пауз в обеспечении соблюдения и очистке без стирания сохраненных сроков | `false` | `true` |
 | `ENABLE_REDEEM_CODE`       | Текст: JSON   | Нет.       | Включает страницу выкупа, общедоступные API-интерфейсы и управление выкупом Admin | `false` | `true` |
 | `REDEEM_CODE_URL`          | Текст        | Нет.       | Внешний URL для получения кодов погашения                           | Пустота; Ссылка скрыта   | `https://example.com/redeem-codes` |
@@ -67,6 +77,7 @@
 | `DOMAIN_LABELS`                       | JSON      | Нет.       | Для китайских доменов используйте DOMAIN_LABELS для отображения локализованных имен.                                                                                                                                                 | `[]` - оригинальные названия | `["中文.awsl.uk", "dreamhunter2333.xyz"]` |
 | `ENABLE_AUTO_REPLY`                   | Текст: JSON | Нет.       | Фильтр отправителя (`source_prefix`) поддерживает три режима: пустой, чтобы соответствовать всем отправителям, префикс для соответствия `startsWith` или синтаксис `/regex/` для соответствия регексу (например, `/@example\.com$/` ). | `false` | `true` |
 | `DEFAULT_SEND_BALANCE`                | Номер/Текст | Нет.     | Когда он больше, чем `0`, он автоматически инициализируется, когда пользователи открывают страницу настроек или отправляют почту впервые.                                                                   | `0`                  | `1`                                       |
+| `DISABLE_ANONYMOUS_DEFAULT_SEND_BALANCE` | Текст: JSON | Нет. | Выдавать начальный лимит только ящикам, привязанным к зарегистрированным аккаунтам. | `false` | `true` |
 | `ENABLE_ADDRESS_PASSWORD`             | Текст: JSON | Нет.       | Включите поддержку пароля адреса; пароли генерируются для новых адресов и могут использоваться для входа в систему и изменения.                                                                                            | `false`              | `true`                                    |
 | `ADDRESS_PASSWORD_LOGIN_ONLY`         | Текст: JSON | Нет.       | Эффективно только при `ENABLE_ADDRESS_PASSWORD=true`Показывает только логин пароля и выпускает возобновляемые 30-дневные почтовые ящики JWT при создании, входе в систему и авторизованном доступе. Наследственные учетные данные, ссылки и API Доступ остается совместимым. [почтовые ящики](./feature/mail-api#mailbox-password-jwt-validation-and-renewal) | `false` | `true` |
 | `ENABLE_AGENT_EMAIL_INFO`             | Текст: JSON | Нет.       | Показать информацию о доступе к AI Agent в диалоговом интерфейсе «Доверительные данные и методы подключения» (адрес JWT, API с парсинговой почтой, ссылка на навыки)                                                                           | `false`              | `true`                                    |
